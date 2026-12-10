@@ -2,9 +2,9 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/src/lib/prisma"
 
 
-export async function GET(req: Request) {
+export async function GET() {
   try {
-    // คุณสามารถเพิ่ม where: ... เพื่อกรองข้อมูลได้ถ้าต้องการ
+    // API สาธารณะ: หน้า public ใช้ดึงรายการโปรเจค
     const projects = await prisma.project.findMany({
       orderBy: {
         id: 'asc', 

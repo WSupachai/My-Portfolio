@@ -1,8 +1,7 @@
 'use client'
 import { useState } from "react"
-import { LucideIcon, Layout, Server, Database, Boxes } from 'lucide-react';
+import { Layout, Server, Boxes } from 'lucide-react';
 import SkillIcon from '@/src/components/ui/SkillIcon'
-import { useEffect, useRef } from "react";
 
 type Skill = {
     id: number
@@ -12,16 +11,20 @@ type Skill = {
 
 const SkillsByCategory = () => {
     const [skills, setSkills] = useState<Skill[]>([])
-    const [loading, setLoading] = useState(false)
 
     const [currentTab, setCurrentTab] = useState<string>('home');
 
     const loadSkills = async (category: string) => {
-        setLoading(true)
-        const res = await fetch(`/admin/api/Skills/?category=${category}`)
-        const data = await res.json()
-        setSkills(data)
-        setLoading(false)
+        try {
+            const res = await fetch(`/api/skills?category=${encodeURIComponent(category)}`)
+            if (!res.ok) throw new Error(`HTTP ${res.status}`)
+            const data = await res.json()
+            // ถ้า API ตอบไม่ใช่ Array (เช่น error) ให้เป็นรายการว่าง ไม่ให้ .map() พัง
+            setSkills(Array.isArray(data) ? data : [])
+        } catch (error) {
+            console.error('Error fetching skills:', error)
+            setSkills([])
+        }
     }
 
     const handleClick = (category: "Frontend" | "Backend" | "Database" | "DevOps") => {

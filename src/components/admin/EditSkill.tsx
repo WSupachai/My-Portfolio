@@ -2,14 +2,21 @@
 import { useState } from 'react'
 import { updateSkill } from '@/src/app/admin/actions' // import action update 
 import {  Pencil } from 'lucide-react'
+import FormError from '@/src/components/admin/FormError'
 
-// 1. รับ props "skill" เข้ามา (ใส่ type any ไปก่อนเพื่อความง่าย หรือใส่ type จริงถ้ามี)
-export default function EditSkillModal({ skill }: { skill: any }) {
+// รับ props "skill" (ข้อมูล Skill ที่จะแก้ไข)
+type Skill = { id: number; name: string; category: string; proficiency: number }
+
+export default function EditSkillModal({ skill }: { skill: Skill }) {
     const [isOpen, setIsOpen] = useState(false)
     const [proficiency, setProficiency] = useState(skill.proficiency) // ใช้ค่าเดิมเป็นค่าเริ่มต้น
+    const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
     // ฟังก์ชันปิด Modal
-    const closeModal = () => setIsOpen(false)
+    const closeModal = () => {
+        setErrorMessage(null)
+        setIsOpen(false)
+    }
 
     // ใช้ .bind เพื่อผูก ID ของตัวนี้เข้ากับ Action
     const updateWithId = updateSkill.bind(null, skill.id)
@@ -33,7 +40,12 @@ export default function EditSkillModal({ skill }: { skill: any }) {
 
                         <form
                             action={async (formData) => {
-                                await updateWithId(formData)
+                                setErrorMessage(null)
+                                const result = await updateWithId(formData)
+                                if (!result.success) {
+                                    setErrorMessage(result.message)
+                                    return
+                                }
                                 closeModal()
                             }}
                         >
@@ -77,6 +89,10 @@ export default function EditSkillModal({ skill }: { skill: any }) {
                                     onChange={(e) => setProficiency(Number(e.target.value))}
                                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
                                 />
+                            </div>
+
+                            <div className="mb-4">
+                                <FormError message={errorMessage} />
                             </div>
 
                             <div className="flex justify-end gap-2">

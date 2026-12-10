@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { Github, ArrowUpRight, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 
 interface Project {
@@ -21,7 +22,7 @@ const ProjectShowcase = () => {
         const fetchProjects = async () => {
             try {
                 //fetch API ที่เราสร้าง
-                const res = await fetch('admin/api/Projects');
+                const res = await fetch('/api/projects');
 
                 if (!res.ok) {
                     throw new Error('Network response was not ok');
@@ -133,11 +134,15 @@ const ProjectShowcase = () => {
                         {/* ใส่ Loading Skeleton หรือ Background สีรอไว้กันรูปโหลดไม่ทัน */}
                         <div className="absolute inset-0 bg-gray-800 animate-pulse -z-10"></div>
 
-                        <img
-                            src={currentProject.imageUrl || "/api/placeholder/600/400"}
-                            alt={currentProject.title}
-                            className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
-                        />
+                        {currentProject.imageUrl && (
+                            <Image
+                                src={currentProject.imageUrl}
+                                alt={currentProject.title}
+                                fill
+                                sizes="(min-width: 1024px) 50vw, 100vw"
+                                className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
+                            />
+                        )}
 
                         {/* (Optional) Overlay เงาไล่สีด้านล่างเพื่อให้ดูมีมิติ */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>

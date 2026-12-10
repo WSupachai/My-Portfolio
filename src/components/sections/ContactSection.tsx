@@ -1,53 +1,66 @@
 'use client'
 import { Phone, Mail, MapPin } from 'lucide-react';
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
+
+// ค่าจาก EmailJS Dashboard (ตั้งใน .env.local และใน Environment Variables ของ Vercel)
+const EMAILJS_SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID
+const EMAILJS_TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID
+const EMAILJS_PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
+
+// กันบอท: ถ้ากรอกฟอร์มเสร็จเร็วกว่านี้ถือว่าเป็นบอท
+const MIN_FILL_TIME_MS = 3000
+
+type SendStatus = 'idle' | 'success' | 'error' | 'config-error'
 
 export default function ContactSection() {
   const formRef = useRef<HTMLFormElement>(null); // ใช้สำหรับอ้างอิง Form
   const [isLoading, setIsLoading] = useState(false); // สถานะกำลังส่ง
-  const [statusMessage, setStatusMessage] = useState(""); // ข้อความแจ้งผล
-  const startTime = useRef(Date.now());
+  const [status, setStatus] = useState<SendStatus>('idle'); // ผลการส่ง
+  const startTime = useRef(0);
+
+  // จับเวลาตอนที่ฟอร์มแสดงบนจอ (เรียก Date.now() ใน effect ไม่ใช่ตอน render)
+  useEffect(() => {
+    startTime.current = Date.now();
+  }, []);
 
   const sendEmail = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     //เช็คความปลอดภัย: ถ้าหาฟอร์มไม่เจอ ให้หยุดทำงาน (กัน Error)
-    if (!formRef.current) return
+    const form = formRef.current
+    if (!form) return
+    setStatus('idle');
+
+    // honeypot และจับเวลา: ถ้าเป็นบอท ทำเหมือนส่งสำเร็จ แต่ไม่ส่งจริง
+    const isBot = form.company.value !== "" || Date.now() - startTime.current < MIN_FILL_TIME_MS
+    if (isBot) {
+      setStatus('success');
+      form.reset();
+      return;
+    }
+
+    if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
+      console.error('EmailJS environment variables are missing');
+      setStatus('config-error');
+      return;
+    }
+
     setIsLoading(true);
-    setStatusMessage("");
-
-    //honeypot
-    if (formRef.current.company.value !== "") {
-      return;
-    }
-
-    // แทนค่า YOUR_... ด้วยค่าจริงจาก EmailJS Dashboard
-    const serviceID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || "YOUR_SERVICE_ID";
-    const templateID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || "YOUR_TEMPLATE_ID";
-    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || "YOUR_PUBLIC_KEY";
-
-    const timeSpent = Date.now() - startTime.current;
-    // ถ้ากรอกเร็วเกิน 3 วิ
-    if (timeSpent < 3000) {
-      return;
-    }
-
     try {
-      const result = await emailjs.sendForm(
-        serviceID,
-        templateID,
-        formRef.current,
-        { publicKey }
+      await emailjs.sendForm(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        form,
+        { publicKey: EMAILJS_PUBLIC_KEY }
       );
+      setStatus('success');
+      form.reset();
+    } catch (error) {
+      console.error('Failed to send email:', error);
+      setStatus('error');
+    } finally {
       setIsLoading(false);
-      setStatusMessage("success");
-      formRef.current.reset();
-      alert("Thank you! Your message has been sent. I will get back to you shortly.");
-    } catch (error: any) { // ใช้ any ชั่วคราวเพื่อให้ดึง error.text ได้ง่าย
-      setIsLoading(false);
-      setStatusMessage("error");
-      alert("Failed to send message. Please try again.");
     }
   }
 
@@ -57,7 +70,7 @@ export default function ContactSection() {
     <section className={`bg-[#030303] min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8`}>
       <div className="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 gap-10">
         <div className="bg-[#27272c] p-8 rounded-xl shadow-lg order-2 md:order-1">
-          <h3 className="text-4xl font-bold text-emerald-400 mb-6">Let's work together</h3>
+          <h3 className="text-4xl font-bold text-emerald-400 mb-6">Let&apos;s work together</h3>
           <p className="text-gray-400 mb-8 text-sm">
             If you are interested in working together, please send me a message.
           </p>
@@ -109,6 +122,8 @@ export default function ContactSection() {
               type="text"
               name="company"
               style={{ display: "none" }}
+              tabIndex={-1}
+              aria-hidden="true"
               autoComplete="off"
             />
 
@@ -123,11 +138,20 @@ export default function ContactSection() {
                 : "bg-emerald-400 hover:bg-emerald-500 text-black"
                 }`}
             >
-              Send message
+              {isLoading ? "Sending..." : "Send message"}
             </button>
 
-            {statusMessage === 'success' && <p className="text-emerald-400 mt-2">Message sent successfully!</p>}
-            {statusMessage === 'error' && <p className="text-red-500 mt-2">Failed to send message.</p>}
+            <div aria-live="polite">
+              {status === 'success' && (
+                <p className="text-emerald-400 mt-2">Thank you! Your message has been sent. I will get back to you shortly.</p>
+              )}
+              {status === 'error' && (
+                <p className="text-red-500 mt-2">Failed to send message. Please try again.</p>
+              )}
+              {status === 'config-error' && (
+                <p className="text-red-500 mt-2">The contact form is not available right now. Please email me directly.</p>
+              )}
+            </div>
 
           </form>
         </div>

@@ -1,13 +1,15 @@
 import React from 'react';
 import "./globals.css";
 
-// Metadata สำหรับหน้า Admin
-export const metadata = {
-  title: 'Admin Dashboard | My Portfolio',
-  description: 'Manage content for portfolio website',
+import type { Metadata } from 'next';
+
+// หน้า login ไม่ควรขึ้นใน search engine
+export const metadata: Metadata = {
+  title: 'Login | My Portfolio',
+  robots: { index: false, follow: false },
 };
 
-export default function AdminLayout({
+export default function LoginLayout({
   children,
 }: {
   children: React.ReactNode;
