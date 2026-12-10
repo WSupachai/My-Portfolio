@@ -3,17 +3,17 @@
 import React, { useState, useEffect } from 'react';
 import { Inbox, User, HeartHandshake, SlidersHorizontal, SquareUser } from 'lucide-react';
 
+// กำหนด ID ให้ตรงกับหน้า Page.js
+const navItems = [
+  { id: 'hero', icon: <Inbox size={24} />, label: 'Home' },
+  { id: 'about', icon: <User size={24} />, label: 'About' },
+  { id: 'skills', icon: <HeartHandshake size={24} />, label: 'Skills' },
+  { id: 'projects', icon: <SlidersHorizontal size={24} />, label: 'Projects' },
+  { id: 'contact', icon: <SquareUser size={24} />, label: 'Contact' },
+];
+
 const FloatingNav = () => {
   const [activeId, setActiveId] = useState('hero');
-
-  // กำหนด ID ให้ตรงกับหน้า Page.js
-  const navItems = [
-    { id: 'hero', icon: <Inbox size={24} />, label: 'Home' },
-    { id: 'about', icon: <User size={24} />, label: 'About' },
-    { id: 'skills', icon: <HeartHandshake size={24} />, label: 'Skills' },
-    { id: 'projects', icon: <SlidersHorizontal size={24} />, label: 'Projects' },
-    { id: 'contact', icon: <SquareUser size={24} />, label: 'Contact' },
-  ];
 
   // ฟังก์ชันสำหรับคลิกแล้วเลื่อน Smooth Scroll
   const scrollToSection = (id:string) => {

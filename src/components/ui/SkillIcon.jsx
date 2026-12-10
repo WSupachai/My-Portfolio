@@ -2,7 +2,7 @@ import {
   // Languages
   SiHtml5, SiCss3, SiJavascript, SiTypescript, SiPython, SiPhp, SiGo, SiRust, SiSwift, SiKotlin, SiRuby,
   // Frontend
-  SiReact, SiNextdotjs, SiVuedotjs, SiAngular, SiSvelte, SiTailwindcss, SiBootstrap, SiSass, SiJquery, SiMui, SiVite,
+  SiReact, SiNextdotjs, SiAngular, SiSvelte, SiTailwindcss, SiBootstrap, SiSass, SiMui, SiVite,
   // Backend & Runtime
   SiNodedotjs, SiExpress, SiNestjs, SiDjango, SiFlask, SiSpring, SiLaravel, SiDotnet,
   // Database

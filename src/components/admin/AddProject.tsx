@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { createClient } from '@/src/utils/supabase/client'
 import { createProject } from '@/src/app/admin/actions' // เช็ค path action
 import { Loader2, CloudUpload, X, Plus } from 'lucide-react'
+import FormError from '@/src/components/admin/FormError'
 
 export default function AddProjectModal() {
   // State สำหรับเปิด/ปิด Modal
@@ -12,6 +13,7 @@ export default function AddProjectModal() {
   
   // State สำหรับ Form
   const [loading, setLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [formData, setFormData] = useState({
@@ -25,6 +27,7 @@ export default function AddProjectModal() {
   // Reset ค่าเมื่อปิดหรือส่งเสร็จ
   const resetForm = () => {
     setFormData({ title: '', description: '', techStack: '', liveUrl: '', githubUrl: '' })
+    setErrorMessage(null)
     setImageFile(null)
     setImagePreview(null)
     setLoading(false)
@@ -41,6 +44,7 @@ export default function AddProjectModal() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
+    setErrorMessage(null)
 
     try {
       // client ที่มี session ของ admin เพื่อ upload ในฐานะ authenticated
@@ -70,16 +74,15 @@ export default function AddProjectModal() {
       })
 
       if (result.success) {
-        alert('เพิ่มโปรเจคเรียบร้อย!')
         resetForm()
         setIsOpen(false) // ปิด Modal อัตโนมัติ
       } else {
-        alert(result.message)
+        setErrorMessage(result.message)
       }
 
     } catch (error) {
       console.error(error)
-      alert('เกิดข้อผิดพลาดในการอัปโหลด')
+      setErrorMessage('เกิดข้อผิดพลาดในการอัปโหลด')
     } finally {
       setLoading(false)
     }
@@ -197,6 +200,8 @@ export default function AddProjectModal() {
                     </div>
                   )}
                 </div>
+
+                <FormError message={errorMessage} />
 
                 {/* Action Buttons */}
                 <div className="pt-2">

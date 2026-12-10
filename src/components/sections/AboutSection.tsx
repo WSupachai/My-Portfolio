@@ -1,4 +1,4 @@
-import { Download, Github, Linkedin, Youtube, Briefcase, GraduationCap } from 'lucide-react';
+import { Download, Github, Linkedin, Youtube } from 'lucide-react';
 import Image from 'next/image';
 import MyJourney from '@/src/components/sections/MyJourney';
 
@@ -52,7 +52,7 @@ export default function AboutMeSection() {
                     <div className="text-center xl:text-left xl:w-1/2">
                         <span className="text-lg font-mono text-gray-300 mb-4 block">Software Developer</span>
                         <h1 className="text-5xl xl:text-7xl font-bold mb-6">
-                            Hello I'm <br />
+                            Hello I&apos;m <br />
                             <span className="text-[#00ff99]">Supachai Wijaiya</span>
                         </h1>
                         <p className="max-w-[500px] mb-9 text-white/80 mx-auto xl:mx-0">

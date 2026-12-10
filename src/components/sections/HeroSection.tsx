@@ -6,8 +6,6 @@ import HeaderNav from '@/src/components/sections/HeaderNav';
 const outfit = Outfit({ subsets: ['latin'] });
 const inter = Inter({ subsets: ['latin'] });
 
-// กำหนดสีหลัก
-const themeColor = '#00ff99';
 
 
 export default function HeroSectionCyber() {

@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { createClient } from '@/src/utils/supabase/client'
 import { updateProject } from '@/src/app/admin/actions' // เรียกใช้ updateProject
 import { Loader2, CloudUpload, X, Pencil } from 'lucide-react'
+import FormError from '@/src/components/admin/FormError'
 
 // กำหนด Type ของข้อมูลที่รับเข้ามา
 interface ProjectProps {
@@ -20,6 +21,7 @@ interface ProjectProps {
 export default function EditProjectModal({ project }: { project: ProjectProps }) {
   const [isOpen, setIsOpen] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   // ตั้งค่าเริ่มต้นจากข้อมูลเดิม (Project ที่รับเข้ามา)
   const [formData, setFormData] = useState({
@@ -31,7 +33,7 @@ export default function EditProjectModal({ project }: { project: ProjectProps })
   })
 
   // เก็บ URL รูปเดิมไว้ใช้งานถ้า User ไม่เปลี่ยนรูป
-  const [currentImageUrl, setCurrentImageUrl] = useState(project.imageUrl)
+  const currentImageUrl = project.imageUrl
   
   // State สำหรับรูปใหม่ (ถ้ามีการอัปโหลด)
   const [newImageFile, setNewImageFile] = useState<File | null>(null)
@@ -48,6 +50,7 @@ export default function EditProjectModal({ project }: { project: ProjectProps })
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
+    setErrorMessage(null)
 
     try {
       // client ที่มี session ของ admin เพื่อ upload ในฐานะ authenticated
@@ -78,15 +81,14 @@ export default function EditProjectModal({ project }: { project: ProjectProps })
       })
 
       if (result.success) {
-        alert('แก้ไขข้อมูลสำเร็จ!')
         setIsOpen(false)
       } else {
-        alert(result.message)
+        setErrorMessage(result.message)
       }
 
     } catch (error) {
       console.error(error)
-      alert('เกิดข้อผิดพลาด')
+      setErrorMessage('เกิดข้อผิดพลาด')
     } finally {
       setLoading(false)
     }
@@ -200,6 +202,8 @@ export default function EditProjectModal({ project }: { project: ProjectProps })
                     )}
                   </div>
                 </div>
+
+                <FormError message={errorMessage} />
 
                 <button
                   type="submit" disabled={loading}

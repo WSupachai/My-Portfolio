@@ -1,11 +1,9 @@
-import { PrismaClient } from '@prisma/client'
+import { prisma } from '@/src/lib/prisma'
 import { deleteSkill } from '@/src/app/admin/actions' // server action ที่เราเขียนไว้
 import SkillIcon from '@/src/components/ui/SkillIcon' // component ไอคอน
 import AddSkillModal from '@/src/components/admin/AddSkills'
 import EditSkillModal from '@/src/components/admin/EditSkill'
-import { Github, ExternalLink, Trash2 } from 'lucide-react'
-
-const prisma = new PrismaClient()
+import { Trash2 } from 'lucide-react'
 
 export default async function ManageSkills() {
     // 1. ดึงข้อมูล Skills ทั้งหมด ล่าสุดขึ้นก่อน

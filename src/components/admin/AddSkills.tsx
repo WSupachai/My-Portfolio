@@ -1,18 +1,21 @@
 'use client'
 import { useState, useRef} from "react"
 import {addSkills } from '@/src/app/admin/actions'
+import FormError from '@/src/components/admin/FormError'
 
 //ส่วนที่ 1: ตัวฟอร์ม
 function AddSkillForm ({onSuccess}:{onSuccess: () => void}){
   const [proficiency, setProficiency] = useState(50)
+    const [errorMessage, setErrorMessage] = useState<string | null>(null)
     const formRef = useRef<HTMLFormElement>(null)
 
     // สร้างฟังก์ชันมาคั่นกลาง เพื่อสั่งรีเซ็ตค่าและปิด Modal
     async function handleSubmit(formData: FormData) {
         // 1. เรียก Server Action (ถ้าไม่สำเร็จ แจ้งผู้ใช้และไม่ปิด Modal)
+        setErrorMessage(null)
         const result = await addSkills(formData)
         if (!result.success) {
-            alert(result.message)
+            setErrorMessage(result.message)
             return
         }
         
@@ -78,7 +81,9 @@ function AddSkillForm ({onSuccess}:{onSuccess: () => void}){
                     <span>Expert</span>
                 </div>
             </div>
-            
+
+            <FormError message={errorMessage} />
+
             <button
                 type="submit"
                 className="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-md hover:bg-blue-700 transition duration-300"
