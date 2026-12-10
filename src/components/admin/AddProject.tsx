@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { supabase } from '@/src/lib/supabase' // เช็ค path ให้ตรงกับเครื่องคุณ
+import { createClient } from '@/src/utils/supabase/client'
 import { createProject } from '@/src/app/admin/actions' // เช็ค path action
 import { Loader2, CloudUpload, X, Plus } from 'lucide-react'
 
@@ -43,6 +43,8 @@ export default function AddProjectModal() {
     setLoading(true)
 
     try {
+      // client ที่มี session ของ admin เพื่อ upload ในฐานะ authenticated
+      const supabase = createClient()
       let imageUrl = ''
 
       // 1. Upload รูป (ถ้ามี)

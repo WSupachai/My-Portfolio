@@ -2,9 +2,22 @@
 'use server'
 import { prisma } from "@/src/lib/prisma"
 import { revalidatePath } from 'next/cache'
-import { supabase } from '@/src/lib/supabase'
+import { createClient } from '@/src/utils/supabase/server'
+
+// ตรวจว่า login แล้ว ก่อนให้แก้ไขข้อมูล
+// Server Action เป็น endpoint ที่ใครก็ส่ง POST มาเรียกได้ การเช็คใน admin/layout.tsx จึงกันไม่ได้
+// คืนค่า Supabase client ที่มี session ของ user ไว้ใช้กับ Storage ต่อ
+async function requireUser() {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
+        throw new Error('Unauthorized')
+    }
+    return supabase
+}
 
 export async function addSkills(formData: FormData) {
+    await requireUser()
     const name = formData.get('name') as string
     const category = formData.get('category') as string
     const rawProficiency = formData.get('proficiency')
@@ -22,6 +35,7 @@ export async function addSkills(formData: FormData) {
 }
 
 export async function deleteSkill(id: number) {
+    await requireUser()
     await prisma.skills.delete({
         where: { id: id } // หรือเขียนย่อว่า where: { id } ค่าเท่ากัน
     })
@@ -30,6 +44,7 @@ export async function deleteSkill(id: number) {
 }
 
 export async function updateSkill(id: number, formData: FormData) {
+    await requireUser()
     //ดึงค่าจาก Form
     const name = formData.get('name') as string
     const category = formData.get('category') as string
@@ -70,6 +85,7 @@ interface CreateProjectState {
 }
 export async function createProject(data: CreateProjectState){
   try {
+    await requireUser()
     const techStackArray = data.techStack
       .split(',')
       .map((t) => t.trim())
@@ -101,6 +117,7 @@ export async function createProject(data: CreateProjectState){
 // ✅ ฟังก์ชันลบโปรเจค (Server Action)
 export async function deleteProject(id: number) {
   try {
+    const supabase = await requireUser()
     const project = await prisma.project.findUnique({
       where: { id: id },
     })
@@ -156,6 +173,7 @@ interface UpdateProjectState {
 // ✅ ฟังก์ชัน Update (Server Action)
 export async function updateProject(data: UpdateProjectState) {
   try {
+    const supabase = await requireUser()
     // 1. ดึงข้อมูลเดิมมาเช็คก่อน (เพื่อจัดการรูปภาพ)
     const oldProject = await prisma.project.findUnique({
       where: { id: data.id },
