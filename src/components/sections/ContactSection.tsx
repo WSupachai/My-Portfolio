@@ -2,6 +2,8 @@
 import { Phone, Mail, MapPin } from 'lucide-react';
 import React, { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
+import { motion } from "motion/react";
+import { Reveal, Stagger, StaggerItem } from "@/src/components/motion/Reveal";
 
 // ค่าจาก EmailJS Dashboard (ตั้งใน .env.local และใน Environment Variables ของ Vercel)
 const EMAILJS_SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID
@@ -67,10 +69,10 @@ export default function ContactSection() {
   //1c1c22
 
   return (
-    <section className={`bg-[#030303] min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8`}>
+    <section className="bg-background min-h-screen flex items-center justify-center py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 gap-10">
-        <div className="bg-[#27272c] p-8 rounded-xl shadow-lg order-2 md:order-1">
-          <h3 className="text-4xl font-bold text-emerald-400 mb-6">Let&apos;s work together</h3>
+        <Reveal direction="right" className="bg-surface-2 p-8 rounded-xl shadow-lg order-2 md:order-1 border border-white/5">
+          <h3 className="font-heading text-4xl font-bold text-accent mb-6">Let&apos;s work together</h3>
           <p className="text-gray-400 mb-8 text-sm">
             If you are interested in working together, please send me a message.
           </p>
@@ -83,14 +85,14 @@ export default function ContactSection() {
                 type="text"
                 name="firstname"
                 placeholder="Firstname"
-                className="w-full bg-[#1c1c22] text-white border border-gray-700 rounded-md px-4 py-3 outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+                className="w-full bg-surface text-white border border-gray-700 rounded-md px-4 py-3 outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
               />
               {/* Last Name */}
               <input
                 type="text"
                 name="lastname"
                 placeholder="Lastname"
-                className="w-full bg-[#1c1c22] text-white border border-gray-700 rounded-md px-4 py-3 outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+                className="w-full bg-surface text-white border border-gray-700 rounded-md px-4 py-3 outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -100,14 +102,14 @@ export default function ContactSection() {
                 name="email"
                 required
                 placeholder="Your email address"
-                className="w-full bg-[#1c1c22] text-white border border-gray-700 rounded-md px-4 py-3 outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+                className="w-full bg-surface text-white border border-gray-700 rounded-md px-4 py-3 outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
               />
               {/* Phone */}
               <input
                 type="tel"
                 name="phone"
                 placeholder="Phone number"
-                className="w-full bg-[#1c1c22] text-white border border-gray-700 rounded-md px-4 py-3 outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
+                className="w-full bg-surface text-white border border-gray-700 rounded-md px-4 py-3 outline-none focus:border-accent focus:ring-1 focus:ring-accent transition"
               />
             </div>
 
@@ -115,7 +117,7 @@ export default function ContactSection() {
             <textarea
               placeholder="Type your message here."
               name="message"
-              className="w-full bg-[#1c1c22] text-white border border-gray-700 rounded-md px-4 py-3 outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition resize-none"
+              className="w-full bg-surface text-white border border-gray-700 rounded-md px-4 py-3 outline-none focus:border-accent focus:ring-1 focus:ring-accent transition resize-none"
             ></textarea>
 
             <input
@@ -128,22 +130,23 @@ export default function ContactSection() {
             />
 
             {/* Submit Button */}
-            <button
+            <motion.button
               type="submit"
               disabled={isLoading} // ป้องกันการกดซ้ำขณะส่ง
-              className={`font-semibold py-3 px-8 rounded-full transition duration-300 
-                active:scale-95
+              whileHover={isLoading ? undefined : { y: -2 }}
+              whileTap={isLoading ? undefined : { scale: 0.96 }}
+              className={`font-semibold py-3 px-8 rounded-full transition-[background-color,box-shadow] duration-300
                 ${isLoading
                 ? "bg-gray-500 cursor-not-allowed text-white"
-                : "bg-emerald-400 hover:bg-emerald-500 text-black"
+                : "bg-accent text-black hover:shadow-[0_0_20px_rgba(0,255,153,0.45)]"
                 }`}
             >
               {isLoading ? "Sending..." : "Send message"}
-            </button>
+            </motion.button>
 
             <div aria-live="polite">
               {status === 'success' && (
-                <p className="text-emerald-400 mt-2">Thank you! Your message has been sent. I will get back to you shortly.</p>
+                <p className="text-accent mt-2">Thank you! Your message has been sent. I will get back to you shortly.</p>
               )}
               {status === 'error' && (
                 <p className="text-red-500 mt-2">Failed to send message. Please try again.</p>
@@ -154,11 +157,11 @@ export default function ContactSection() {
             </div>
 
           </form>
-        </div>
-        <div className="flex flex-col justify-center space-y-8 order-1 md:order-2 pl-0 md:pl-10 text-white">
+        </Reveal>
+        <Stagger delay={0.15} stagger={0.12} className="flex flex-col justify-center space-y-8 order-1 md:order-2 pl-0 md:pl-10 text-white">
           {/* Phone Item */}
-          <div className="flex items-center gap-6">
-            <div className="w-16 h-16 bg-[#27272c] rounded-md flex items-center justify-center text-emerald-400 shrink-0">
+          <StaggerItem className="group flex items-center gap-6">
+            <div className="w-16 h-16 bg-surface-2 rounded-md flex items-center justify-center text-accent shrink-0 transition-all duration-300 group-hover:bg-accent group-hover:text-black group-hover:shadow-[0_0_20px_rgba(0,255,153,0.35)]">
               {/* Icon Phone */}
               <Phone size={30} />
             </div>
@@ -166,10 +169,10 @@ export default function ContactSection() {
               <p className="text-gray-400 text-sm">Phone</p>
               <p className="text-xl font-medium">(+66) 972 403 847</p>
             </div>
-          </div>
+          </StaggerItem>
           {/* Email Item */}
-          <div className="flex items-center gap-6">
-            <div className="w-16 h-16 bg-[#27272c] rounded-md flex items-center justify-center text-emerald-400 shrink-0">
+          <StaggerItem className="group flex items-center gap-6">
+            <div className="w-16 h-16 bg-surface-2 rounded-md flex items-center justify-center text-accent shrink-0 transition-all duration-300 group-hover:bg-accent group-hover:text-black group-hover:shadow-[0_0_20px_rgba(0,255,153,0.35)]">
               {/* Icon Mail */}
               < Mail size={30} />
             </div>
@@ -177,10 +180,10 @@ export default function ContactSection() {
               <p className="text-gray-400 text-sm">Email</p>
               <p className="text-xl font-medium">supachaiwijaiya@gmail.com</p>
             </div>
-          </div>
+          </StaggerItem>
           {/* Address Item */}
-          <div className="flex items-center gap-6">
-            <div className="w-16 h-16 bg-[#27272c] rounded-md flex items-center justify-center text-emerald-400 shrink-0">
+          <StaggerItem className="group flex items-center gap-6">
+            <div className="w-16 h-16 bg-surface-2 rounded-md flex items-center justify-center text-accent shrink-0 transition-all duration-300 group-hover:bg-accent group-hover:text-black group-hover:shadow-[0_0_20px_rgba(0,255,153,0.35)]">
               {/* Icon Location */}
               <MapPin size={30} />
             </div>
@@ -188,8 +191,8 @@ export default function ContactSection() {
               <p className="text-gray-400 text-sm">Address</p>
               <p className="text-xl font-medium">Mueang Samut Prakan, Samut Prakan 10280</p>
             </div>
-          </div>
-        </div>
+          </StaggerItem>
+        </Stagger>
       </div>
     </section>
   );
