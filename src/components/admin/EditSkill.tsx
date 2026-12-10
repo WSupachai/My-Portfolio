@@ -33,7 +33,11 @@ export default function EditSkillModal({ skill }: { skill: any }) {
 
                         <form
                             action={async (formData) => {
-                                await updateWithId(formData)
+                                const result = await updateWithId(formData)
+                                if (!result.success) {
+                                    alert(result.message)
+                                    return
+                                }
                                 closeModal()
                             }}
                         >

@@ -9,8 +9,12 @@ function AddSkillForm ({onSuccess}:{onSuccess: () => void}){
 
     // สร้างฟังก์ชันมาคั่นกลาง เพื่อสั่งรีเซ็ตค่าและปิด Modal
     async function handleSubmit(formData: FormData) {
-        // 1. เรียก Server Action
-        await addSkills(formData)
+        // 1. เรียก Server Action (ถ้าไม่สำเร็จ แจ้งผู้ใช้และไม่ปิด Modal)
+        const result = await addSkills(formData)
+        if (!result.success) {
+            alert(result.message)
+            return
+        }
         
         // 2. รีเซ็ตค่าในฟอร์ม
         setProficiency(50)

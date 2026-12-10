@@ -30,11 +30,7 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const { pathname } = request.nextUrl
-  // /admin/api/* เป็น API อ่านข้อมูลที่หน้า public ใช้ จึงไม่บังคับ login
-  const isAdminPage = pathname.startsWith('/admin') && !pathname.startsWith('/admin/api')
-
-  if (!user && isAdminPage) {
+  if (!user && request.nextUrl.pathname.startsWith('/admin')) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     url.search = ''

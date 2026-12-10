@@ -18,7 +18,7 @@ const SkillsByCategory = () => {
 
     const loadSkills = async (category: string) => {
         setLoading(true)
-        const res = await fetch(`/admin/api/Skills/?category=${category}`)
+        const res = await fetch(`/api/skills?category=${encodeURIComponent(category)}`)
         const data = await res.json()
         setSkills(data)
         setLoading(false)

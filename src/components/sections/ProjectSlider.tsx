@@ -21,7 +21,7 @@ const ProjectShowcase = () => {
         const fetchProjects = async () => {
             try {
                 //fetch API ที่เราสร้าง
-                const res = await fetch('admin/api/Projects');
+                const res = await fetch('/api/projects');
 
                 if (!res.ok) {
                     throw new Error('Network response was not ok');
