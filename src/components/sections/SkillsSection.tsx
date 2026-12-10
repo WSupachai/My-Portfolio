@@ -1,16 +1,9 @@
 import SkillsNav from '@/src/components/sections/SkillsNavigation'
 
-export default async function SkillsSection() {
+export default function SkillsSection() {
     return (
-        <div className={`min-h-screen bg-[#0D0D0D] text-white font-mono selection:bg-[#00ff99] selection:text-black `} >
+        <div className="bg-[#0D0D0D] text-white py-20 md:py-28">
             <SkillsNav />
         </div>
     )
 }
-
-
-
-
-
-
-

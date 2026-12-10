@@ -1,33 +1,42 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* โทนสีและฟอนต์ของหน้า portfolio (ใช้เป็น class ได้ เช่น bg-accent, text-accent, font-heading) */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-background: #030303;
+  --color-foreground: #ededed;
+  --color-accent: #00ff99;
+  --color-surface: #1c1c22;
+  --color-surface-2: #232329;
+  --color-surface-3: #2a2a31;
+
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-outfit);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 @layer utilities {
-  /* คำนวณเส้นรอบวง: 2 * pi * r (250) ≈ 1571 */
-  /* เราจะให้มันวิ่งจนครบรอบ เพื่อให้ลูปเนียนกริบ */
+  /* คำนวณเส้นรอบวง: 2 * pi * r (250) ≈ 1571 ให้วิ่งครบรอบเพื่อให้ลูปเนียน */
   @keyframes dash-flow {
     from {
       stroke-dashoffset: 1571;
@@ -38,9 +47,12 @@ body {
   }
 
   .animate-dash-flow {
-    /* เล่น animation dash-flow นาน 20 วินาที, แบบเส้นตรง, วนตลอดไป */
     animation: dash-flow 20s linear infinite;
-    /* คงการหมุนแบบเดิมไว้ด้วย (ถ้าต้องการ) หรือเอาออกก็ได้ */
-    /* animation: spin-slow 10s linear infinite, dash-flow 20s linear infinite; */
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-dash-flow {
+      animation: none;
+    }
   }
 }

@@ -4,33 +4,26 @@ import SkillsSection from "@/src/components/sections/SkillsSection"
 import ProjectSection from "@/src/components/sections/ProjectSection"
 import ContactSection from "@/src/components/sections/ContactSection"
 
-import { Inter } from "next/font/google";
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "600", "700"],
-});
-
 export default function Home() {
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen overflow-x-hidden">
       <section id="hero">
         <HeroSection />
       </section>
 
-      <section id="about" className={`${inter.className}`}>
+      <section id="about">
         <AboutSection />
       </section>
 
-      <section id="skills" className={`${inter.className}`}>
+      <section id="skills">
         <SkillsSection />
       </section>
 
-      <section id="projects" className={`${inter.className}`}>
+      <section id="projects">
         <ProjectSection />
       </section>
 
-      <section id="contact" className={`${inter.className}`}>
+      <section id="contact">
         <ContactSection />
       </section>
     </main>

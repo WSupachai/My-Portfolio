@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import { Inbox, User, HeartHandshake, SlidersHorizontal, SquareUser } from 'lucide-react';
 
 // กำหนด ID ให้ตรงกับหน้า Page.js
@@ -44,38 +45,55 @@ const FloatingNav = () => {
       }
     };
 
+    handleScroll(); // ตั้งค่าปุ่ม active ให้ตรงกับตำแหน่งปัจจุบันตอนเปิดเมนู
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
-    <div className="fixed bottom-10 left-1/2 z-50 -translate-x-1/2">
-      <nav className="flex items-center gap-2 bg-slate-50/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg border border-slate-200">
+    <motion.div
+      className="fixed bottom-10 left-1/2 z-50"
+      style={{ x: '-50%' }}
+      initial={{ opacity: 0, y: 40, scale: 0.9 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 40, scale: 0.9 }}
+      transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+    >
+      <nav className="flex items-center gap-2 rounded-full border border-white/10 bg-surface/90 px-3 py-2 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.8)] backdrop-blur-md">
         {navItems.map((item) => {
           const isActive = activeId === item.id;
-          
+
           return (
-            <button
+            <motion.button
               key={item.id}
               onClick={() => scrollToSection(item.id)}
               aria-label={item.label}
-              className={`
-                flex items-center justify-center rounded-full transition-all duration-300 ease-out
-                ${isActive 
-                  ? "bg-[#0f172a] text-white w-12 h-12 shadow-md scale-110" 
-                  : "text-slate-500 hover:bg-slate-200 w-10 h-10 hover:text-slate-900"
-                }
-              `}
+              aria-current={isActive ? 'true' : undefined}
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.9 }}
+              className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300 ${
+                isActive ? 'text-black' : 'text-gray-400 hover:text-white'
+              }`}
             >
-              {React.cloneElement(item.icon, { 
-                size: isActive ? 24 : 20,
-                strokeWidth: isActive ? 2.5 : 2 
-              })}
-            </button>
+              {/* วงกลมพื้นหลังที่เลื่อนตามปุ่มที่ active */}
+              {isActive && (
+                <motion.span
+                  layoutId="floating-nav-active"
+                  className="absolute inset-0 rounded-full bg-accent shadow-[0_0_15px_rgba(0,255,153,0.45)]"
+                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                />
+              )}
+              <span className="relative">
+                {React.cloneElement(item.icon, {
+                  size: 20,
+                  strokeWidth: isActive ? 2.5 : 2
+                })}
+              </span>
+            </motion.button>
           );
         })}
       </nav>
-    </div>
+    </motion.div>
   );
 };
 
